@@ -120,6 +120,15 @@ class Tree(unittest.TestCase):
         self.assertEqual(phone.dump_calls, 2)
         self.assertEqual(rows[0]["text"], "Apps")
 
+    def test_a_null_root_node_after_the_retries_is_read_from_pixels(self):
+        null_root = b"ERROR: null root node returned by UiTestAutomationBridge."
+        phone = Recorded(dumps=[null_root] * 3)
+        with unittest.mock.patch.object(android_mod.time, "sleep"), \
+                unittest.mock.patch.object(android_mod, "_VISION", True):
+            rows = phone._screen_text()
+        self.assertEqual(phone.dump_calls, 3)                     # retried, then gave up
+        self.assertEqual([r["source"] for r in rows], ["pixels"])
+
 
 class Launch(unittest.TestCase):
     INSTALLED = ["com.android.chrome", "com.android.chrome.helper", "com.facebook.orca",

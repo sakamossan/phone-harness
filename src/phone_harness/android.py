@@ -756,6 +756,11 @@ class Android(Backend):
                 last = str(e)
                 time.sleep(0.5 * (i + 1))          # 0.5, 1s: a transition settles
         else:
+            # Some screens (e.g. Google Home on Android 9) never expose a root
+            # node to uiautomator; after the retries, read them from pixels.
+            if "null root node" in last:
+                self._tree_busy_until = time.time() + _TREE_BUSY_FOR
+                raise TreeUnavailable(f"uiautomator dump failed: {last}")
             raise RuntimeError(f"uiautomator dump failed: {last}")
         nodes = []
         for el in root.iter("node"):
